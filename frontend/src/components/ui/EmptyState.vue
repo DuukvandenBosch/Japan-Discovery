@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 
-defineProps<{
-  title: string
-  description?: string
-  icon?: Component
-  /** Small label above the title, e.g. "Coming soon". */
-  badge?: string
-}>()
+withDefaults(
+  defineProps<{
+    title: string
+    description?: string
+    icon?: Component
+    compact?: boolean
+  }>(),
+  { description: undefined, icon: undefined, compact: false }
+)
 </script>
 
 <template>
-  <section class="empty">
+  <section class="empty" :class="{ 'empty--compact': compact }">
     <div v-if="icon" class="empty__icon" aria-hidden="true">
-      <component :is="icon" :size="28" :stroke-width="1.5" />
+      <component :is="icon" :size="compact ? 22 : 28" :stroke-width="2" />
     </div>
-    <p v-if="badge" class="empty__badge">{{ badge }}</p>
     <h2 class="empty__title">{{ title }}</h2>
     <p v-if="description" class="empty__description">{{ description }}</p>
     <div v-if="$slots.default" class="empty__actions">
@@ -31,32 +32,36 @@ defineProps<{
   gap: var(--space-3);
   padding: var(--space-8) var(--space-5);
   text-align: center;
-  background: var(--color-surface);
-  border: 1px dashed var(--color-line-strong);
+  background: radial-gradient(circle at 50% 0%, var(--color-primary-soft), transparent 60%), var(--color-surface);
+  border: 1.5px dashed var(--color-line-strong);
   border-radius: var(--radius-lg);
+}
+.empty--compact {
+  padding: var(--space-6) var(--space-4);
 }
 .empty__icon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--color-night);
+  color: var(--color-sun);
+  transform: rotate(-6deg);
 }
-.empty__badge {
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--color-sage-soft);
-  color: var(--color-sage);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
+.empty--compact .empty__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
 }
 .empty__title {
+  font-size: var(--text-xl);
+}
+.empty--compact .empty__title {
   font-size: var(--text-lg);
 }
 .empty__description {
-  max-width: 420px;
+  max-width: 440px;
   color: var(--color-ink-muted);
   font-size: var(--text-sm);
 }

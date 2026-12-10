@@ -23,11 +23,21 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 server:
   port: ${BACKEND_PORT:8080}
 
 wanderlist:
+  places:
+    # Google Places API (New) server key. Empty = use OpenStreetMap (Nominatim) instead.
+    google-api-key: ${GOOGLE_MAPS_SERVER_API_KEY:}
+    nominatim-url: ${NOMINATIM_URL:https://nominatim.openstreetmap.org}
+  storage:
+    photos-dir: ${PHOTOS_DIR:./data/photos}
   session:
     # Must be true in production (HTTPS). The cookie itself is defined in SecurityConfig.
     cookie-secure: ${SESSION_COOKIE_SECURE:false}

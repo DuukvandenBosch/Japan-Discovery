@@ -16,7 +16,7 @@ function makeRouter() {
 
 const signedIn = {
   authenticated: true,
-  user: { id: '1', email: 'aiko@example.com', handle: 'aiko', displayName: 'Aiko' }
+  user: { id: '1', email: 'aiko@example.com', handle: 'aiko', displayName: 'Aiko', bio: '', profilePublic: false }
 }
 
 describe('safeRedirect', () => {
@@ -73,5 +73,24 @@ describe('navigation guards', () => {
     await router.push('/bucket-list')
 
     expect(router.currentRoute.value.name).toBe('bucket-list')
+  })
+  it('lets signed-out visitors open shared collections and public profiles', async () => {
+    vi.mocked(authApi.getSession).mockResolvedValue({ authenticated: false, user: null })
+    const router = makeRouter()
+
+    await router.push('/collections/3f2a1c9e-0000-4000-8000-000000000001')
+    expect(router.currentRoute.value.name).toBe('collection')
+
+    await router.push('/u/aiko')
+    expect(router.currentRoute.value.name).toBe('user')
+  })
+
+  it('keeps trips private', async () => {
+    vi.mocked(authApi.getSession).mockResolvedValue({ authenticated: false, user: null })
+    const router = makeRouter()
+
+    await router.push('/trips/3f2a1c9e-0000-4000-8000-000000000001')
+
+    expect(router.currentRoute.value.name).toBe('login')
   })
 })

@@ -13,7 +13,8 @@ trips plan from it, and visits close the loop.
 | Frontend | Vue 3, TypeScript, Vite, Vue Router, Pinia (session state), TanStack Query (server data) |
 | Backend | Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA, Flyway |
 | Database | PostgreSQL 18 + PostGIS 3.7 |
-| Places & maps | Google Places API (New) and Maps JavaScript API (from Phase 2), always via the backend |
+| Places | Google Places API (New) when a server key is set, otherwise OpenStreetMap (Nominatim); always via the backend |
+| Maps | Leaflet with CARTO Voyager tiles (OpenStreetMap data); optional CARTO key |
 
 ## Architecture decisions
 
@@ -34,14 +35,44 @@ trips plan from it, and visits close the loop.
   permanently, while other place details are cached for a limited time.
 - **No hardcoded content.** Places come from the provider or from users; empty states are honest.
 
+## Features
+
+- **Discover**: search any place worldwide, filter by category, "near me", popular places, and
+  a map view. Place pages show photos, ratings, links, reviews and how many travellers saved it.
+- **Bucket list**: save places or free-text ideas with status (want / planned / been there),
+  priority, notes and tags; filter, search, sort, and see everything on a map.
+- **Collections**: themed lists with a cover and manual order. Private, shared by link, or public.
+- **Trips**: day-by-day itinerary with an "unscheduled" lane, times, notes and a route map per day;
+  budget with estimated vs. actual expenses per category; invite other users as editors.
+- **Journal**: log visits with notes, ratings and up to 12 photos each (private), then publish a
+  visit as a public review.
+- **Community**: public collections, recent reviews, place suggestions ("hidden gems") and public
+  profiles at `/u/<handle>` (profiles are private until you make them public).
+
 ## Project layout
 
 ```
-backend/    Spring Boot API (com.wanderlist.*), Flyway migrations in src/main/resources/db/migration
-frontend/   Vue SPA: api/ (HTTP), stores/, router/, layouts/, components/ui/ (design system), views/
+backend/    Spring Boot API: one package per feature (place, bucketlist, collection, trip,
+            journal, community, auth, user); Flyway migrations in src/main/resources/db/migration
+frontend/   Vue SPA: api/ (typed endpoints), components/ (ui, place, bucket, collection, trip,
+            review, community, map), composables/, lib/, views/, router/, stores/
 docker-compose.yml   local PostgreSQL + PostGIS
-.env.example         every configuration variable; copy to .env
+.env.example         configuration variables; copy to .env
 ```
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `POSTGRES_HOST` / `_PORT` / `_DB` / `_USER` / `_PASSWORD` | localhost / 5432 / wanderlist / wanderlist / – | Database |
+| `BACKEND_PORT` | 8080 | API port |
+| `SESSION_COOKIE_SECURE` | false | Set to `true` behind HTTPS |
+| `GOOGLE_MAPS_SERVER_API_KEY` | empty | Enables Google Places. Empty = OpenStreetMap |
+| `NOMINATIM_URL` | https://nominatim.openstreetmap.org | OpenStreetMap search endpoint (self-host it for real traffic) |
+| `PHOTOS_DIR` | ./data/photos | Where uploaded journal photos are stored |
+| `VITE_CARTO_API_KEY` | empty | CARTO basemaps key added to map tile requests (visible in the browser; restrict it to your domains) |
+
+The CARTO key is the only frontend key, and it's optional. `VITE_GOOGLE_MAPS_BROWSER_API_KEY` in `.env.example` is no longer used.
 
 ## Local development
 
@@ -92,35 +123,30 @@ cd ..\backend
 .\mvnw.cmd verify   # integration tests start a PostGIS container: Docker must be running
 ```
 
-## API (so far)
+## API
 
-| Method | Path | Access | Purpose |
-| --- | --- | --- | --- |
-| GET | `/api/v1/auth/session` | public | Who is signed in; also issues the CSRF cookie |
-| POST | `/api/v1/auth/register` | public | Create an account and sign in |
-| POST | `/api/v1/auth/login` | public | Sign in |
-| POST | `/api/v1/auth/logout` | signed in | Sign out |
-| GET | `/api/v1/system/health` | public | Liveness |
+All under `/api/v1`. Anything not listed as public requires a session; private resources answer
+404 to anyone who may not see them.
+
+| Area | Endpoints | Public reads |
+| --- | --- | --- |
+| Auth | `auth/session`, `auth/register`, `auth/login`, `auth/logout` | session |
+| Places | `categories`, `places/search`, `places/nearby`, `places/popular`, `places/{id}`, `places/{id}/photo`, `places/{id}/reviews` | all |
+| Bucket list | `bucket-list` (+ `stats`, `tags`, `{id}`), `bucket-list/{id}/visits` | – |
+| Collections | `collections`, `collections/{id}` (+ `items`, `items/order`) | shared and public collections |
+| Trips | `trips`, `trips/{id}` (+ `members`, `items`, `items/arrangement`, `expenses`) | – |
+| Journal | `visits`, `visits/{id}/photos`, `photos/{id}`, `reviews` | photos attached to reviews |
+| Community | `community/collections`, `community/reviews`, `community/suggestions`, `suggestions`, `users/{handle}`, `me/profile` | lists and public profiles |
 
 Errors use RFC 9457 problem responses. Validation errors carry an `errors` map of field name to
-message.
-
-## Roadmap
-
-1. **Foundation** ✅: project setup, auth, database baseline, app shell with all sections.
-2. **Places & bucket list**: Google Places search via the backend, place details, save to the
-   bucket list, categories and tags, map, plus a minimal "mark as visited".
-3. **Collections**: create and order collections, set visibility, share by link.
-4. **Trip planning**: trips, day-by-day itinerary with unscheduled items, map, collaborators.
-5. **Visits & journal**: visit history, private notes, photos, ratings; publish as a review.
-6. **Community**: public profiles, collections, reviews, place suggestions.
-7. **Budget & polish**: trip budget and expenses, performance, rate limiting, security review.
-
-Tests and security checks are part of every phase, not only the last.
+message. Login, registration, place search and uploads are rate limited per IP.
 
 ## Production notes
 
 - Serve the SPA and the API from one origin (reverse proxy `/api` to Spring Boot).
 - Set `SESSION_COOKIE_SECURE=true` and use HTTPS.
-- Restrict Google API keys: the server key by API (and IP), the browser key by HTTP referrer.
-- Login rate limiting is planned for Phase 7. Add it before any public launch.
+- Restrict the Google server key by API and IP.
+- The public Nominatim and CARTO tile services have usage limits: self-host Nominatim or use
+  Google, and use a tile plan that fits your traffic.
+- Back up `PHOTOS_DIR` together with the database.
+- Rate limits are in memory per instance; use a shared store if you run several instances.

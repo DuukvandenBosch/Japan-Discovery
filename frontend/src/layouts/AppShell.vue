@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
 import { useRouter } from 'vue-router'
-import { LogOut } from 'lucide-vue-next'
+import { LogOut, Users } from 'lucide-vue-next'
+import BrandMark from '@/components/BrandMark.vue'
+import SaveDialog from '@/components/place/SaveDialog.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ToastHost from '@/components/ui/ToastHost.vue'
+import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { NAV_ITEMS } from '@/navigation'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+const client = useQueryClient()
 
 const mobilePrimary = NAV_ITEMS.filter((item) => item.primaryOnMobile)
-const mobileSecondary = NAV_ITEMS.filter((item) => !item.primaryOnMobile)
-const initial = computed(() => auth.user?.displayName.trim().charAt(0).toUpperCase() ?? '')
 
 const signingOut = ref(false)
 async function signOut() {
@@ -19,6 +23,7 @@ async function signOut() {
   try {
     await auth.logout()
   } finally {
+    client.clear()
     signingOut.value = false
     await router.push({ name: 'discover' })
   }
@@ -27,68 +32,60 @@ async function signOut() {
 
 <template>
   <div class="shell">
-    <!-- Desktop sidebar -->
-    <aside class="sidebar">
-      <RouterLink :to="{ name: 'discover' }" class="brand">wander<em>list</em></RouterLink>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <BrandMark />
 
-      <nav aria-label="Main" class="sidebar__nav">
-        <RouterLink v-for="item in NAV_ITEMS" :key="item.name" :to="{ name: item.name }" class="nav-link">
-          <component :is="item.icon" :size="20" :stroke-width="1.75" aria-hidden="true" />
-          {{ item.label }}
-        </RouterLink>
-      </nav>
-
-      <div class="sidebar__account">
-        <template v-if="auth.user">
-          <RouterLink :to="{ name: 'profile' }" class="account">
-            <span class="avatar" aria-hidden="true">{{ initial }}</span>
-            <span class="account__text">
-              <span class="account__name">{{ auth.user.displayName }}</span>
-              <span class="account__handle">@{{ auth.user.handle }}</span>
-            </span>
+        <nav aria-label="Main" class="topnav">
+          <RouterLink v-for="item in NAV_ITEMS" :key="item.name" :to="{ name: item.name }" class="topnav__link">
+            <component :is="item.icon" :size="18" :stroke-width="2.25" aria-hidden="true" />
+            {{ item.label }}
           </RouterLink>
-          <button class="icon-button" type="button" :disabled="signingOut" @click="signOut">
-            <LogOut :size="18" aria-hidden="true" />
-            <span class="visually-hidden">Sign out</span>
-          </button>
-        </template>
-        <div v-else class="sidebar__guest">
-          <BaseButton :to="{ name: 'register' }" block>Create account</BaseButton>
-          <BaseButton :to="{ name: 'login' }" variant="ghost" block>Sign in</BaseButton>
+        </nav>
+
+        <div class="topbar__account">
+          <RouterLink :to="{ name: 'community' }" class="topbar__icon mobile-only">
+            <Users :size="22" aria-hidden="true" />
+            <span class="visually-hidden">Community</span>
+          </RouterLink>
+          <template v-if="auth.user">
+            <RouterLink :to="{ name: 'profile' }" class="account">
+              <UserAvatar :name="auth.user.displayName" :size="34" />
+              <span class="account__name desktop-only">{{ auth.user.displayName }}</span>
+              <span class="visually-hidden">Your profile</span>
+            </RouterLink>
+            <button class="topbar__icon desktop-only" type="button" :disabled="signingOut" @click="signOut">
+              <LogOut :size="18" aria-hidden="true" />
+              <span class="visually-hidden">Sign out</span>
+            </button>
+          </template>
+          <template v-else>
+            <BaseButton :to="{ name: 'login' }" variant="ghost" size="sm">Sign in</BaseButton>
+            <BaseButton :to="{ name: 'register' }" size="sm" class="desktop-only">Join free</BaseButton>
+          </template>
         </div>
       </div>
-    </aside>
-
-    <!-- Mobile top bar -->
-    <header class="topbar">
-      <RouterLink :to="{ name: 'discover' }" class="brand">wander<em>list</em></RouterLink>
-      <nav aria-label="More" class="topbar__nav">
-        <template v-for="item in mobileSecondary" :key="item.name">
-          <RouterLink v-if="item.name !== 'profile' || auth.user" :to="{ name: item.name }" class="topbar__link">
-            <component :is="item.icon" :size="22" :stroke-width="1.75" aria-hidden="true" />
-            <span class="visually-hidden">{{ item.label }}</span>
-          </RouterLink>
-        </template>
-        <BaseButton v-if="!auth.user" :to="{ name: 'login' }" size="sm" variant="secondary">Sign in</BaseButton>
-      </nav>
     </header>
 
-    <main class="content">
-      <div class="content__inner">
-        <p v-if="auth.status === 'offline'" class="offline" role="status">
-          Can't reach Wanderlist right now. Some things won't load until the connection is back.
-        </p>
-        <slot />
-      </div>
+    <main id="main" class="content">
+      <p v-if="auth.status === 'offline'" class="offline" role="status">
+        Can't reach Wanderlist right now. Some things won't load until the connection is back.
+      </p>
+      <slot />
     </main>
 
-    <!-- Mobile bottom bar -->
     <nav aria-label="Main" class="tabbar">
       <RouterLink v-for="item in mobilePrimary" :key="item.name" :to="{ name: item.name }" class="tabbar__link">
-        <component :is="item.icon" :size="22" :stroke-width="1.75" aria-hidden="true" />
+        <span class="tabbar__icon"
+          ><component :is="item.icon" :size="21" :stroke-width="2.25" aria-hidden="true"
+        /></span>
         <span>{{ item.label }}</span>
       </RouterLink>
     </nav>
+
+    <SaveDialog />
+    <ToastHost />
   </div>
 </template>
 
@@ -96,213 +93,179 @@ async function signOut() {
 .shell {
   min-height: 100vh;
 }
-
-.brand {
-  font-weight: var(--weight-bold);
-  font-size: 1.35rem;
-  letter-spacing: -0.04em;
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-night);
+  color: #fff;
 }
-.brand em {
-  font-family: var(--font-display);
-  font-weight: var(--weight-medium);
-  color: var(--color-accent);
-}
-
-.content__inner {
-  max-width: var(--content-max);
-  margin: 0 auto;
-}
-.content {
-  padding: var(--space-5) var(--space-4) calc(var(--mobile-bar-height) + var(--space-6));
-}
-
-.offline {
-  margin-bottom: var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: #f6ecd6;
-  color: #6f4f12;
-  font-size: var(--text-sm);
-}
-
-/* ---- Mobile (default) ---- */
-.sidebar {
-  display: none;
+.skip-link:focus {
+  left: 8px;
 }
 
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
-  background: rgb(244 241 235 / 0.92);
-  backdrop-filter: blur(8px);
+  z-index: 20;
+  background: rgb(244 246 250 / 0.85);
+  backdrop-filter: saturate(1.6) blur(14px);
   border-bottom: 1px solid var(--color-line);
 }
-.topbar__nav {
+.topbar__inner {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  max-width: calc(var(--content-max) + 2 * var(--space-6));
+  height: var(--topbar-height);
+  margin: 0 auto;
+  padding: 0 var(--space-4);
 }
-.topbar__link {
+.topnav {
+  display: none;
+}
+.topbar__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.topbar__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: var(--color-ink-muted);
-  padding: var(--space-1);
+  cursor: pointer;
 }
-.topbar__link.router-link-active {
-  color: var(--color-accent);
+.topbar__icon:hover,
+.topbar__icon.router-link-active {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+}
+.account:hover,
+.account.router-link-active {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.account__name {
+  max-width: 140px;
+  padding-right: var(--space-3);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content {
+  max-width: calc(var(--content-max) + 2 * var(--space-6));
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) calc(var(--tabbar-height) + var(--space-7));
+}
+.offline {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-sun-soft);
+  color: #7a4d00;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .tabbar {
   position: fixed;
-  inset: auto 0 0 0;
-  z-index: 10;
+  inset: auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+  z-index: 20;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--mobile-bar-height) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-line);
+  height: var(--tabbar-height);
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background: var(--color-night);
+  box-shadow: var(--shadow-lg);
 }
 .tabbar__link {
   display: grid;
   place-items: center;
   align-content: center;
   gap: 2px;
-  font-size: 0.68rem;
-  color: var(--color-ink-subtle);
+  border-radius: var(--radius-md);
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.66rem;
+  font-weight: var(--weight-bold);
 }
 .tabbar__link.router-link-exact-active,
 .tabbar__link.router-link-active:not([href='/']) {
-  color: var(--color-accent);
+  color: var(--color-sun);
+  background: rgb(255 255 255 / 0.08);
 }
 
-/* ---- Desktop ---- */
-@media (min-width: 900px) {
-  .topbar,
+.desktop-only {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .mobile-only,
   .tabbar {
     display: none;
   }
-
-  .sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: var(--sidebar-width);
+  .desktop-only {
+    display: inline-flex;
+  }
+  .topbar__inner {
+    padding: 0 var(--space-6);
+  }
+  .topnav {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    padding: var(--space-6) var(--space-4);
-    border-right: 1px solid var(--color-line);
-    background: var(--color-bg);
-  }
-  .sidebar .brand {
-    padding: 0 var(--space-3);
-  }
-  .sidebar__nav {
-    display: grid;
     gap: 2px;
+    margin-left: var(--space-5);
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
   }
-  .nav-link {
-    display: flex;
+  .topnav__link {
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: 0.6rem var(--space-3);
-    border-radius: var(--radius-sm);
+    gap: 7px;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-pill);
     color: var(--color-ink-muted);
     font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-bold);
     transition:
       background var(--duration) var(--ease),
       color var(--duration) var(--ease);
   }
-  .nav-link:hover {
-    background: var(--color-surface-sunken);
+  .topnav__link:hover {
     color: var(--color-ink);
+    background: var(--color-surface-2);
   }
-  .nav-link.router-link-exact-active,
-  .nav-link.router-link-active:not([href='/']) {
-    background: var(--color-surface);
-    color: var(--color-ink);
-    box-shadow: var(--shadow-sm);
+  .topnav__link.router-link-exact-active,
+  .topnav__link.router-link-active:not([href='/']) {
+    background: var(--color-night);
+    color: #fff;
   }
-  .nav-link.router-link-exact-active svg,
-  .nav-link.router-link-active:not([href='/']) svg {
-    color: var(--color-accent);
+  .topnav__link.router-link-exact-active svg,
+  .topnav__link.router-link-active:not([href='/']) svg {
+    color: var(--color-sun);
   }
-
-  .sidebar__account {
-    margin-top: auto;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .sidebar__guest {
-    display: grid;
-    gap: var(--space-2);
-    width: 100%;
-  }
-  .account {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2);
-    border-radius: var(--radius-sm);
-  }
-  .account:hover {
-    background: var(--color-surface-sunken);
-  }
-  .avatar {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--color-sage);
-    color: var(--color-on-accent);
-    font-weight: var(--weight-bold);
-  }
-  .account__text {
-    display: grid;
-    min-width: 0;
-  }
-  .account__name,
-  .account__handle {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .account__name {
-    font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
-  }
-  .account__handle {
-    font-size: var(--text-xs);
-    color: var(--color-ink-subtle);
-  }
-  .icon-button {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--color-ink-muted);
-    cursor: pointer;
-  }
-  .icon-button:hover {
-    background: var(--color-surface-sunken);
-    color: var(--color-ink);
-  }
-
   .content {
-    margin-left: var(--sidebar-width);
-    padding: var(--space-7) var(--space-7) var(--space-8);
+    padding: var(--space-6) var(--space-6) var(--space-8);
   }
 }
 </style>

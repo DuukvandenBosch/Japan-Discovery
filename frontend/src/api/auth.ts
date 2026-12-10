@@ -5,6 +5,8 @@ export interface CurrentUser {
   email: string
   handle: string
   displayName: string
+  bio: string
+  profilePublic: boolean
 }
 
 export interface SessionInfo {

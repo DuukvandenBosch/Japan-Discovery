@@ -26,30 +26,33 @@ defineProps<{
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-bottom: var(--space-5);
   margin-bottom: var(--space-6);
-  border-bottom: 1px solid var(--color-line);
 }
 .page-header__text {
   display: grid;
   gap: var(--space-2);
-  max-width: 640px;
+  max-width: 680px;
 }
 .page-header__eyebrow {
-  color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-sun);
+  color: var(--color-ink);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
+  letter-spacing: 0.02em;
 }
 .page-header__title {
   font-size: var(--text-2xl);
+  font-weight: 800;
 }
 .page-header__description {
   color: var(--color-ink-muted);
 }
 .page-header__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 </style>

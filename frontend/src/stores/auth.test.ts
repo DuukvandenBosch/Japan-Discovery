@@ -8,7 +8,14 @@ vi.mock('@/api/auth', () => ({
   authApi: { getSession: vi.fn(), login: vi.fn(), register: vi.fn(), logout: vi.fn() }
 }))
 
-const aiko: CurrentUser = { id: '1', email: 'aiko@example.com', handle: 'aiko', displayName: 'Aiko' }
+const aiko: CurrentUser = {
+  id: '1',
+  email: 'aiko@example.com',
+  handle: 'aiko',
+  displayName: 'Aiko',
+  bio: '',
+  profilePublic: false
+}
 
 describe('auth store', () => {
   beforeEach(() => {

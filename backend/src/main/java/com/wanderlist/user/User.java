@@ -33,6 +33,12 @@ public class User {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(nullable = false, length = 300)
+    private String bio = "";
+
+    @Column(name = "profile_public", nullable = false)
+    private boolean profilePublic = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -83,5 +89,19 @@ public class User {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public boolean isProfilePublic() {
+        return profilePublic;
+    }
+
+    public void updateProfile(String displayName, String bio, boolean profilePublic) {
+        this.displayName = displayName;
+        this.bio = bio;
+        this.profilePublic = profilePublic;
     }
 }

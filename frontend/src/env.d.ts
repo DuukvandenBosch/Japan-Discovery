@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Google Maps JavaScript API key (browser-restricted). Used from Phase 2. */
-  readonly VITE_GOOGLE_MAPS_BROWSER_API_KEY?: string
+  /** CARTO basemaps key, sent with map tile requests. Optional; it is public in the browser. */
+  readonly VITE_CARTO_API_KEY?: string
 }
 
 interface ImportMeta {

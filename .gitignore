@@ -28,3 +28,17 @@ backend/.mvn/apache-maven.zip
 *.iml
 .DS_Store
 Thumbs.db
+
+# Ruflo local secrets and runtime data
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+.agents/
+.claude/
+CLAUDE.md
+# Uploaded journal photos (PHOTOS_DIR)
+/data/
+backend/data/

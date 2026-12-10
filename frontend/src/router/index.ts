@@ -16,9 +16,21 @@ declare module 'vue-router' {
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'discover', component: () => import('@/views/DiscoverView.vue'), meta: { title: 'Discover' } },
   {
+    path: '/places/:id',
+    name: 'place',
+    component: () => import('@/views/PlaceDetailView.vue'),
+    meta: { title: 'Place' }
+  },
+  {
     path: '/bucket-list',
     name: 'bucket-list',
     component: () => import('@/views/BucketListView.vue'),
+    meta: { requiresAuth: true, title: 'Bucket list' }
+  },
+  {
+    path: '/bucket-list/:id',
+    name: 'bucket-item',
+    component: () => import('@/views/BucketItemView.vue'),
     meta: { requiresAuth: true, title: 'Bucket list' }
   },
   {
@@ -28,10 +40,23 @@ export const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, title: 'Collections' }
   },
   {
+    // Public-aware: shared and public collections open without signing in.
+    path: '/collections/:id',
+    name: 'collection',
+    component: () => import('@/views/CollectionDetailView.vue'),
+    meta: { title: 'Collection' }
+  },
+  {
     path: '/trips',
     name: 'trips',
     component: () => import('@/views/TripsView.vue'),
     meta: { requiresAuth: true, title: 'Trips' }
+  },
+  {
+    path: '/trips/:id',
+    name: 'trip',
+    component: () => import('@/views/TripDetailView.vue'),
+    meta: { requiresAuth: true, title: 'Trip' }
   },
   { path: '/map', name: 'map', component: () => import('@/views/MapView.vue'), meta: { title: 'Map' } },
   {
@@ -45,6 +70,12 @@ export const routes: RouteRecordRaw[] = [
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),
     meta: { requiresAuth: true, title: 'Profile' }
+  },
+  {
+    path: '/u/:handle',
+    name: 'user',
+    component: () => import('@/views/PublicProfileView.vue'),
+    meta: { title: 'Traveller' }
   },
   {
     path: '/login',
@@ -96,11 +127,16 @@ export function installGuards(router: Router): void {
   })
 }
 
+/** Lets a page set a more specific browser-tab title once its data has loaded. */
+export function setPageTitle(title: string): void {
+  document.title = `${title} · Wanderlist`
+}
+
 export function createAppRouter(): Router {
   const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 }
+    scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? undefined : { top: 0 })
   })
   installGuards(router)
   return router

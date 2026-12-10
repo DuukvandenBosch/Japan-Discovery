@@ -1,48 +1,71 @@
 /*
  * Wanderlist design tokens. Components use these variables, never raw values,
  * so the visual identity can change in one place.
+ *
+ * Identity: deep navy ink, lagoon teal, sunshine highlights, bold grotesque headlines,
+ * photo-first cards with generous radii.
  */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Colour: warm paper, deep green ink, terracotta accent, sage secondary */
-  --color-bg: #f4f1eb;
-  --color-surface: #fffdf9;
-  --color-surface-sunken: #ebe7de;
-  --color-ink: #20302d;
-  --color-ink-muted: #5f6b67;
-  --color-ink-subtle: #87918d;
-  --color-line: #dcd8ce;
-  --color-line-strong: #c4c1b6;
+  /* Surfaces & ink */
+  --color-bg: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef1f7;
+  --color-ink: #0b1b33;
+  --color-ink-muted: #46546e;
+  --color-ink-subtle: #8591a7;
+  --color-line: #e1e6ef;
+  --color-line-strong: #c9d1de;
 
-  --color-accent: #b6583e;
-  --color-accent-hover: #9e4a33;
-  --color-accent-soft: #f3e3dc;
-  --color-on-accent: #ffffff;
-  --color-sage: #547066;
-  --color-sage-soft: #e2e9e4;
+  /* Brand */
+  --color-primary: #0e8f86;
+  --color-primary-hover: #0b7a72;
+  --color-primary-soft: #dcf3f1;
+  --color-on-primary: #ffffff;
+  --color-sun: #ffc23d;
+  --color-sun-soft: #fff3d1;
+  --color-night: #0b1b33;
+  --color-night-2: #13294b;
 
-  --color-success: #3f7d57;
-  --color-warning: #a8781f;
-  --color-danger: #a83a2a;
-  --color-danger-soft: #f7e1dc;
+  /* Feedback */
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #c2412c;
+  --color-danger-soft: #fde4de;
+  --color-focus: #2563eb;
 
-  --color-focus: #2f6f9f;
+  /* Categories (also used for map pins) */
+  --cat-1: #7c3aed; /* attractions */
+  --cat-2: #0284c7; /* activities */
+  --cat-3: #ea580c; /* food */
+  --cat-4: #db2777; /* shopping */
+  --cat-5: #16a34a; /* nature */
+  --cat-6: #ca8a04; /* events */
+  --cat-0: #64748b; /* uncategorised */
+
+  /* Status */
+  --status-want: #0e8f86;
+  --status-planned: #d97706;
+  --status-visited: #15803d;
 
   /* Type */
-  --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
-  --text-xl: 1.5rem;
-  --text-2xl: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
-  --text-hero: clamp(2.5rem, 1.2rem + 5vw, 4.75rem);
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.75rem, 1.3rem + 1.6vw, 2.4rem);
+  --text-hero: clamp(2.6rem, 1.4rem + 4.6vw, 5rem);
 
   --weight-regular: 400;
   --weight-medium: 500;
+  --weight-semibold: 600;
   --weight-bold: 700;
 
   /* Space (4px base) */
@@ -55,20 +78,21 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Shape and depth */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  /* Shape & depth */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgb(32 48 45 / 0.06);
-  --shadow-md: 0 4px 16px rgb(32 48 45 / 0.08);
-  --shadow-lg: 0 12px 40px rgb(32 48 45 / 0.12);
+  --shadow-sm: 0 1px 2px rgb(11 27 51 / 0.06), 0 1px 1px rgb(11 27 51 / 0.04);
+  --shadow-md: 0 6px 20px -6px rgb(11 27 51 / 0.16);
+  --shadow-lg: 0 24px 60px -20px rgb(11 27 51 / 0.35);
 
   /* Layout */
-  --sidebar-width: 248px;
-  --content-max: 1180px;
-  --mobile-bar-height: 64px;
+  --content-max: 1240px;
+  --topbar-height: 68px;
+  --tabbar-height: 64px;
 
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration: 160ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration: 180ms;
 }

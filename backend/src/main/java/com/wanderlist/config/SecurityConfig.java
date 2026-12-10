@@ -57,6 +57,14 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/error", "/actuator/health", "/api/v1/system/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/session").permitAll()
+                // Public reads. Services still enforce visibility (private data answers 404).
+                .requestMatchers(HttpMethod.GET,
+                        "/api/v1/categories",
+                        "/api/v1/places/**",
+                        "/api/v1/community/**",
+                        "/api/v1/users/*",
+                        "/api/v1/collections/*",
+                        "/api/v1/photos/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                 .anyRequest().authenticated())
             // An API answers 401 instead of redirecting to a login page.

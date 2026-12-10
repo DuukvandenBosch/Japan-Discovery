@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { Bookmark, CircleUser, Compass, FolderHeart, Luggage, Map as MapIcon, Users } from 'lucide-vue-next'
+import { Bookmark, Compass, FolderHeart, Luggage, Map as MapIcon, Users } from 'lucide-vue-next'
 
 export interface NavItem {
   /** Route name. */
@@ -17,6 +17,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { name: 'collections', label: 'Collections', icon: FolderHeart, primaryOnMobile: true },
   { name: 'trips', label: 'Trips', icon: Luggage, primaryOnMobile: true },
   { name: 'map', label: 'Map', icon: MapIcon, primaryOnMobile: true },
-  { name: 'community', label: 'Community', icon: Users, primaryOnMobile: false },
-  { name: 'profile', label: 'Profile', icon: CircleUser, primaryOnMobile: false }
+  { name: 'community', label: 'Community', icon: Users, primaryOnMobile: false }
 ]

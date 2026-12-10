@@ -22,11 +22,13 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   margin: 0;
-  line-height: 1.15;
-  font-weight: var(--weight-medium);
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 p {
@@ -57,6 +59,11 @@ svg {
   outline-offset: 2px;
 }
 
+::selection {
+  background: var(--color-sun);
+  color: var(--color-ink);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -67,6 +74,36 @@ svg {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Shared layout helpers */
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-5);
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-xl);
+}
+
+.muted {
+  color: var(--color-ink-muted);
+}
+
+.subtle {
+  color: var(--color-ink-subtle);
+  font-size: var(--text-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {

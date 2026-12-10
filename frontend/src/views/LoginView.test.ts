@@ -29,7 +29,7 @@ describe('LoginView', () => {
   it('signs in and continues to the page the user wanted', async () => {
     vi.mocked(authApi.login).mockResolvedValue({
       authenticated: true,
-      user: { id: '1', email: 'aiko@example.com', handle: 'aiko', displayName: 'Aiko' }
+      user: { id: '1', email: 'aiko@example.com', handle: 'aiko', displayName: 'Aiko', bio: '', profilePublic: false }
     })
     const { wrapper, router } = await mountLogin('/login?redirect=/trips')
 
