@@ -1,0 +1,23 @@
+services:
+  postgres:
+    # Keep in sync with TestcontainersConfiguration.POSTGIS_IMAGE.
+    image: postgis/postgis:18-3.7
+    container_name: wanderlist-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wanderlist}
+      POSTGRES_USER: ${POSTGRES_USER:-wanderlist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data in a version-specific folder below this path.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:

@@ -1,0 +1,42 @@
+# Local values come from the repository-root .env file (see .env.example).
+# Real environment variables always take precedence over the file.
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  application:
+    name: wanderlist
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:wanderlist}
+    username: ${POSTGRES_USER:wanderlist}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  session:
+    timeout: 30d
+    jdbc:
+      # The session tables are created by Flyway (V1), not by Spring Session.
+      initialize-schema: never
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${BACKEND_PORT:8080}
+
+wanderlist:
+  session:
+    # Must be true in production (HTTPS). The cookie itself is defined in SecurityConfig.
+    cookie-secure: ${SESSION_COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

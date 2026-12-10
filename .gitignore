@@ -1,0 +1,30 @@
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+
+# Java / Maven (the wrapper downloads Maven into backend/.mvn/)
+backend/target/
+backend/.mvn/apache-maven-*/
+backend/.mvn/apache-maven.zip
+*.log
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
+# Local tool state
+.claude-flow/
+.swarm/
+.claude/settings.local.json
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.iml
+.DS_Store
+Thumbs.db
